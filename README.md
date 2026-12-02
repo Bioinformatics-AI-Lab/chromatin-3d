@@ -77,22 +77,16 @@ null pairs drawn at the same bin separation on the same chromosome.
 | Within an insulation boundary | **+0.539** | 589,802 |
 | Crossing an insulation boundary | **−0.021** | 1,688,099 |
 
-Accessible regions contact promoters roughly 45% above distance-matched
-background when no insulation boundary intervenes, and at essentially background
-when one does (Mann–Whitney p < 1e-300). The insulation boundaries and the ATAC
-peaks were called independently in this pipeline, so the agreement between them
-is not built in by construction.
+In the GM12878 map, the median ratio to the distance-matched background was
+about 1.45 for pairs with no intervening boundary and about 0.99 for pairs
+crossing a boundary. This is a descriptive comparison. Many rows share a
+peak, a TSS, or a 10 kb contact bin, so row-level tests do not account for
+dependence among observations. The same Hi-C map supplies the boundary
+calls and contact scores.
 
-The distance-matched null is what makes this interpretable. Contact frequency
-falls steeply with genomic separation and ATAC peaks cluster near promoters, so
-peak–TSS pairs are systematically closer than random pairs. Comparing raw
-contact frequency would recover the distance-decay curve and mislabel it
-regulation.
-
-**A null result, reported as such.** Peak signal strength does not predict
-contact enrichment: Spearman rho = −0.024. The p-value is 1e-293, which is a
-consequence of n ≈ 2.3 million rather than evidence of an effect. Accessibility
-magnitude and 3D proximity appear to be close to independent here.
+The background controls for genomic separation within each chromosome.
+Peak signal strength had a near-zero rank correlation with contact
+enrichment in this dataset (Spearman rho = −0.024).
 
 ### Limitations
 
@@ -127,7 +121,6 @@ chromatin-3d/
 │   ├── 03_hic_pairs_demo.sh    # pairtools parse/sort/dedup on subsampled pairs
 │   ├── 04_hic_features.py      # ICE balancing, distance decay, compartments, insulation
 │   └── 05_integrate.py         # peak→TSS contact enrichment vs distance-matched null
-├── notebooks/01_report.ipynb   # figures and narrative
 └── results/                    # outputs (gitignored except summary JSON + figures)
 ```
 
@@ -205,9 +198,9 @@ The point of the whole exercise. For each ATAC peak within 1 Mb of an expressed 
 
 1. Look up the observed/expected contact frequency between the peak's bin and the TSS bin
    at 10 kb.
-2. Build a **distance-matched null** by sampling non-peak bins at the same genomic
-   separation. Without this the result is a restatement of the distance-decay curve — the
-   most common way to get a spuriously "significant" 3D result.
+2. Build a **distance-matched null** by sampling random bin pairs on the same
+   chromosome at the observed separation. The sampled pairs can include peak
+   bins, and neither endpoint is fixed to the observed promoter.
 3. Test whether peak→TSS pairs are enriched over the null, and whether enrichment scales
    with peak accessibility and with target-gene expression.
 4. Separately, split peak→TSS pairs by whether they cross an insulation boundary, and
